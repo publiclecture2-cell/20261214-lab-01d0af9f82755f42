@@ -1,6 +1,7 @@
 """실습실에서 카드 편집을 시험할 때 쓰는 저장소와 관리자 로그인."""
 import base64
 import hmac
+from hashlib import sha256
 import json
 import re
 import secrets
@@ -96,8 +97,8 @@ def handle(handler):
             respond(handler, 204)
         elif path == "/admin/project" and method == "DELETE":
             file.unlink(missing_ok=True)
-            for n in range(1,5):
-                (DATA / f"card-{n}.png").unlink(missing_ok=True)
+            for exported in DATA.glob("card-*.png"):
+                exported.unlink(missing_ok=True)
             respond(handler, 204)
         elif path == "/admin/export" and method == "POST":
             number=value.get("number")
@@ -106,7 +107,7 @@ def handle(handler):
             png=base64.b64decode(value["png"].split(",",1)[1],validate=True)
             if not png.startswith(b"\x89PNG\r\n\x1a\n"):
                 raise ValueError()
-            write(DATA / f"card-{number}.png",png)
+            write(DATA / f"card-{number}-{sha256(png).hexdigest()}.png",png)
             respond(handler, 204)
         else:
             handler.send_error(404)

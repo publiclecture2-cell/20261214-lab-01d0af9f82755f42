@@ -104,7 +104,19 @@ for(const [id,delta] of [["earlier",-1],["later",1]])$(id).onclick=()=>{
 };
 $("layers").onchange=()=>{selected=Number($("layers").value);refresh();};
 $("blank").onclick=()=>replace(blank());
-$("example").onclick=async()=>{try{replace(await api("/card-assets/example.json"));status("대표 기사를 불러왔습니다.");}catch(e){status(e.message);}};
+for (const [id, file, message] of [
+    ["example", "example.json", "대표 기사를 불러왔습니다."],
+    ["samsung", "samsung.json", "삼성 보도 카드를 불러왔습니다."]
+]) {
+    $(id).onclick = async () => {
+        try {
+            replace(await api("/card-assets/" + file));
+            status(message);
+        } catch (error) {
+            status(error.message);
+        }
+    };
+}
 $("undo").onclick=()=>{if(undo.length)replace(undo.pop(),false);};
 for(const id of ["title","source"])$(id).onchange=()=>{remember();project[id]=$(id).value;};
 $("background").onchange=()=>{remember();card().background=$("background").value;paint();};

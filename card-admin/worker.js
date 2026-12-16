@@ -21,7 +21,7 @@ async function loggedIn(request,secret) {
 }
 const cookie = (value,age) => `card_session=${value}; Path=/; Max-Age=${age}; HttpOnly; Secure; SameSite=Strict`;
 const dataUrl = /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/=]+)$/;
-const sample = /^\/card-assets\/(cover|festival|sauna|skate)\.jpg$/;
+const sample = /^\/card-assets\/(cover|festival|sauna|skate|samsung-(?:chip|phone|summit|briefing))\.jpg$/;
 function imageData(value) {
     const match=typeof value==="string"&&value.match(dataUrl);
     if(!match||match[2].length>10_000_000)throw Error("이미지 형식을 확인해 주세요.");
@@ -113,7 +113,12 @@ export default {
                 }
                 if(method==="DELETE"){
                     await env.DB.prepare("DELETE FROM card_project WHERE id=1").run();
-                    await env.MEDIA.delete([1,2,3,4].map(n=>"exports/card-"+n+".png"));
+                    let cursor;
+                    do {
+                        const page = await env.MEDIA.list({prefix:"exports/", cursor});
+                        if (page.objects.length) await env.MEDIA.delete(page.objects.map(item => item.key));
+                        cursor = page.truncated ? page.cursor : undefined;
+                    } while (cursor);
                     return empty();
                 }
             }
@@ -127,7 +132,8 @@ export default {
                 if(![1,2,3,4].includes(number))return error("카드 번호를 확인해 주세요.");
                 const {type,bytes}=imageData(png);
                 if(type!=="image/png")return error("PNG만 저장할 수 있습니다.");
-                await env.MEDIA.put("exports/card-"+number+".png",bytes,{httpMetadata:{contentType:type}});
+                const digest=hex(await crypto.subtle.digest("SHA-256",bytes));
+                await env.MEDIA.put(`exports/card-${number}-${digest}.png`,bytes,{httpMetadata:{contentType:type}});
                 return empty();
             }
             return error("요청한 화면이 없습니다.",404);

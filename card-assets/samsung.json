@@ -1,0 +1,277 @@
+{
+  "title": "FT \"러트닉, 작년 한미회담 전 이 대통령에 삼성 지분 15% 요구\"(종합)",
+  "source": "https://www.yna.co.kr/view/AKR20261216163751009",
+  "cards": [
+    {
+      "background": "#081322",
+      "image": "/card-assets/samsung-chip.jpg",
+      "layers": [
+        {
+          "kind": "text",
+          "text": "FT 보도 · 청와대 부인",
+          "x": 90,
+          "y": 87,
+          "w": 900,
+          "h": 56,
+          "size": 32,
+          "color": "#c5f479",
+          "weight": "700",
+          "align": "left",
+          "font": "sans-serif"
+        },
+        {
+          "kind": "text",
+          "text": "삼성 지분 15%\nFT가 전한 요구",
+          "x": 116,
+          "y": 171,
+          "w": 877,
+          "h": 204,
+          "size": 73,
+          "color": "#ffcc8a",
+          "weight": "900",
+          "align": "left",
+          "font": "sans-serif"
+        },
+        {
+          "kind": "text",
+          "text": "한미 정상회담을 앞두고\n어떤 이야기가 오갔나",
+          "x": 90,
+          "y": 369,
+          "w": 900,
+          "h": 118,
+          "size": 40,
+          "color": "#fffaf1",
+          "weight": "700",
+          "align": "left",
+          "font": "sans-serif"
+        },
+        {
+          "kind": "text",
+          "text": "AI 삽화",
+          "x": 90,
+          "y": 1249,
+          "w": 900,
+          "h": 50,
+          "size": 25,
+          "color": "#fffaf1",
+          "weight": "700",
+          "align": "left",
+          "font": "sans-serif"
+        }
+      ]
+    },
+    {
+      "background": "#081322",
+      "image": "/card-assets/samsung-phone.jpg",
+      "layers": [
+        {
+          "kind": "text",
+          "text": "파이낸셜타임스 보도",
+          "x": 90,
+          "y": 87,
+          "w": 900,
+          "h": 56,
+          "size": 32,
+          "color": "#c5f479",
+          "weight": "700",
+          "align": "left",
+          "font": "sans-serif"
+        },
+        {
+          "kind": "text",
+          "text": "방미를 앞두고\n걸려온 전화",
+          "x": 90,
+          "y": 155,
+          "w": 900,
+          "h": 204,
+          "size": 73,
+          "color": "#fffaf1",
+          "weight": "900",
+          "align": "left",
+          "font": "sans-serif"
+        },
+        {
+          "kind": "text",
+          "text": "15%",
+          "x": 90,
+          "y": 352,
+          "w": 900,
+          "h": 130,
+          "size": 89,
+          "color": "#c5f479",
+          "weight": "900",
+          "align": "left",
+          "font": "sans-serif"
+        },
+        {
+          "kind": "text",
+          "text": "FT는 러트닉 장관이 미국 정부의\n삼성 지분 확보 요구를 이 대통령에게\n전했다고 소식통을 인용해 보도했다.",
+          "x": 90,
+          "y": 469,
+          "w": 900,
+          "h": 170,
+          "size": 40,
+          "color": "#fffaf1",
+          "weight": "700",
+          "align": "left",
+          "font": "sans-serif"
+        },
+        {
+          "kind": "text",
+          "text": "AI 삽화",
+          "x": 90,
+          "y": 1249,
+          "w": 900,
+          "h": 50,
+          "size": 25,
+          "color": "#fffaf1",
+          "weight": "700",
+          "align": "left",
+          "font": "sans-serif"
+        }
+      ]
+    },
+    {
+      "background": "#081322",
+      "image": "/card-assets/samsung-summit.jpg",
+      "layers": [
+        {
+          "kind": "text",
+          "text": "한미 정상회담",
+          "x": 90,
+          "y": 87,
+          "w": 900,
+          "h": 56,
+          "size": 32,
+          "color": "#c5f479",
+          "weight": "700",
+          "align": "left",
+          "font": "sans-serif"
+        },
+        {
+          "kind": "text",
+          "text": "정상회담은\n백악관에서 열렸다",
+          "x": 90,
+          "y": 155,
+          "w": 900,
+          "h": 204,
+          "size": 73,
+          "color": "#fffaf1",
+          "weight": "900",
+          "align": "left",
+          "font": "sans-serif"
+        },
+        {
+          "kind": "text",
+          "text": "2025년 8월 25일",
+          "x": 90,
+          "y": 352,
+          "w": 900,
+          "h": 97,
+          "size": 64,
+          "color": "#c5f479",
+          "weight": "900",
+          "align": "left",
+          "font": "sans-serif"
+        },
+        {
+          "kind": "text",
+          "text": "이재명 대통령과 도널드 트럼프\n미국 대통령이 백악관에서 만났다.",
+          "x": 90,
+          "y": 469,
+          "w": 900,
+          "h": 118,
+          "size": 40,
+          "color": "#fffaf1",
+          "weight": "700",
+          "align": "left",
+          "font": "sans-serif"
+        },
+        {
+          "kind": "text",
+          "text": "AI 삽화",
+          "x": 90,
+          "y": 1249,
+          "w": 900,
+          "h": 50,
+          "size": 25,
+          "color": "#fffaf1",
+          "weight": "700",
+          "align": "left",
+          "font": "sans-serif"
+        }
+      ]
+    },
+    {
+      "background": "#081322",
+      "image": "/card-assets/samsung-briefing.jpg",
+      "layers": [
+        {
+          "kind": "text",
+          "text": "한국 정부 입장",
+          "x": 90,
+          "y": 87,
+          "w": 900,
+          "h": 56,
+          "size": 32,
+          "color": "#c5f479",
+          "weight": "700",
+          "align": "left",
+          "font": "sans-serif"
+        },
+        {
+          "kind": "text",
+          "text": "청와대는\nFT 내용을 부인했다",
+          "x": 90,
+          "y": 155,
+          "w": 900,
+          "h": 204,
+          "size": 73,
+          "color": "#fffaf1",
+          "weight": "900",
+          "align": "left",
+          "font": "sans-serif"
+        },
+        {
+          "kind": "text",
+          "text": "청와대 관계자는 지난해 8월에도\n비슷한 보도에 사실이 아니라는\n입장을 밝혔었다고 설명했다.",
+          "x": 90,
+          "y": 369,
+          "w": 900,
+          "h": 170,
+          "size": 40,
+          "color": "#fffaf1",
+          "weight": "700",
+          "align": "left",
+          "font": "sans-serif"
+        },
+        {
+          "kind": "text",
+          "text": "원문 기사\nFT \"러트닉, 작년 한미회담 전\n이 대통령에 삼성 지분 15% 요구\"(종합)\nhttps://www.yna.co.kr/view/AKR20261216163751009",
+          "x": 90,
+          "y": 1049,
+          "w": 900,
+          "h": 166,
+          "size": 29,
+          "color": "#fffaf1",
+          "weight": "700",
+          "align": "left",
+          "font": "sans-serif"
+        },
+        {
+          "kind": "text",
+          "text": "AI 삽화",
+          "x": 90,
+          "y": 1249,
+          "w": 900,
+          "h": 50,
+          "size": 25,
+          "color": "#fffaf1",
+          "weight": "700",
+          "align": "left",
+          "font": "sans-serif"
+        }
+      ]
+    }
+  ]
+}
