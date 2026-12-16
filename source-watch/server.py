@@ -367,7 +367,7 @@ class Handler(BaseHTTPRequestHandler):
                 length -= len(chunk)
 
     def do_GET(self):
-        if self.path == "/admin" or self.path.startswith(("/admin/", "/card-assets/")):
+        if self.path in ("/admin", "/cardnews") or self.path.startswith(("/admin/", "/card-assets/", "/cardnews/")):
             handle_card_admin(self)
             return
         if self.path == "/motion/seoul-winter.mp4":
@@ -500,7 +500,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(404)
 
     def do_DELETE(self):
-        if self.path == "/admin/project":
+        if self.path in ("/admin/project", "/admin/publish"):
             handle_card_admin(self)
         else:
             self.send_error(404)

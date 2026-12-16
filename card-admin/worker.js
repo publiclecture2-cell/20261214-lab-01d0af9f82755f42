@@ -72,11 +72,58 @@ async function htmlPage(env,request,file) {
         "X-Frame-Options":"DENY","X-Content-Type-Options":"nosniff"
     }});
 }
+async function revision(body) {
+    return '"' + hex(await crypto.subtle.digest("SHA-256",encoder.encode(body))) + '"';
+}
+async function published(env) {
+    const row=await env.DB.prepare("SELECT body FROM card_publication WHERE id=1").first();
+    return row ? JSON.parse(row.body) : null;
+}
+function readerSource(value) {
+    try {
+        const url=new URL(value);
+        return ["http:","https:"].includes(url.protocol) && !url.username && !url.password ? url.href : "";
+    } catch {
+        return "";
+    }
+}
+async function publish(request,env) {
+    const input=await payload(request);
+    const row=await env.DB.prepare("SELECT body FROM card_project WHERE id=1").first();
+    if(!row || await revision(row.body)!==input.revision) return error("저장한 카드가 바뀌었습니다. 다시 배포해 주세요.",409);
+    if(!Array.isArray(input.cards)||input.cards.length!==4)return error("카드 이미지 4장이 필요합니다.");
+    const images=input.cards.map(imageData);
+    for(const image of images){
+        const {bytes,type}=image;
+        const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+        if(type!=="image/png"||bytes.length<24||view.getUint32(16)!==1080||view.getUint32(20)!==1350)
+            return error("1080×1350 PNG 카드 4장을 다시 만들어 주세요.");
+    }
+    const project=JSON.parse(row.body);
+    const id=crypto.randomUUID().replaceAll("-","");
+    const publication={id,title:project.title,source:readerSource(project.source),
+        captions:project.cards.map(card=>card.layers.filter(box=>box.kind==="text").map(box=>box.text).join("\n"))};
+    await Promise.all(images.map((image,i)=>env.MEDIA.put(`published/${id}/${i+1}.png`,image.bytes)));
+    const update=await env.DB.prepare(
+        "INSERT INTO card_publication(id,body) SELECT 1,? WHERE EXISTS(SELECT 1 FROM card_project WHERE id=1 AND body=?) ON CONFLICT(id) DO UPDATE SET body=excluded.body"
+    ).bind(JSON.stringify(publication),row.body).run();
+    if(!update.meta.changes) return error("저장한 카드가 바뀌었습니다. 다시 배포해 주세요.",409);
+    return result(publication,201);
+}
 export default {
     async fetch(request,env) {
         const {pathname,origin}=new URL(request.url);
         const method=request.method;
         if(pathname==="/card-assets/editor.html"||pathname==="/card-assets/login.html")return new Response(null,{status:404});
+        if(method==="GET"&&pathname==="/cardnews")return htmlPage(env,request,"reader.html");
+        if(method==="GET"&&pathname==="/cardnews/data")return result(await published(env));
+        const readerImage=pathname.match(/^\/cardnews\/images\/([0-9a-f]{32})\/([1-4])\.png$/);
+        if(method==="GET"&&readerImage){
+            const active=await published(env);
+            if(active?.id!==readerImage[1])return error("공개된 카드가 없습니다.",404);
+            const image=await env.MEDIA.get(`published/${active.id}/${readerImage[2]}.png`);
+            return image?new Response(image.body,{headers:{"Content-Type":"image/png","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}}):error("카드를 찾을 수 없습니다.",404);
+        }
         if(pathname==="/")return env.ASSETS.fetch(new Request(new URL("/index.html",request.url),request));
         if(!pathname.startsWith("/admin"))return env.ASSETS.fetch(request);
         if(!env.ADMIN_PASSWORD)return error("관리자 설정을 확인해 주세요.",503);
@@ -94,11 +141,16 @@ export default {
             if(pathname==="/admin"&&method==="GET")return htmlPage(env,request,allowed?"editor.html":"login.html");
             if(!allowed)return error("관리자 로그인이 필요합니다.",401);
             if(pathname==="/admin/logout"&&method==="POST")return empty({"Set-Cookie":cookie("",0)});
+            if(pathname==="/admin/publish"&&method==="POST")return await publish(request,env);
+            if(pathname==="/admin/publish"&&method==="DELETE"){
+                await env.DB.prepare("DELETE FROM card_publication WHERE id=1").run();
+                return empty();
+            }
             if(pathname==="/admin/project"){
                 if(method==="GET"){
                     const row=await env.DB.prepare("SELECT body FROM card_project WHERE id=1").first();
                     return result(row?await transformImages(JSON.parse(row.body),src=>
-                        src.startsWith("r2:")?"/admin/media/"+src.slice(10):src):null);
+                        src.startsWith("r2:")?"/admin/media/"+src.slice(10):src):null,200,row?{"X-Card-Revision":await revision(row.body)}:{});
                 }
                 if(method==="PUT"){
                     const project=await payload(request);

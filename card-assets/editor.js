@@ -3,7 +3,7 @@ const canvas = $("canvas");
 const W = 1080, H = 1350;
 const images = new Map();
 const undo = [];
-let project, page = 0, selected = -1, dragging, paintVersion = 0;
+let project, page = 0, selected = -1, dragging, paintVersion = 0, loadVersion = 0;
 const card = () => project.cards[page];
 const layer = () => card().layers[selected];
 const status = message => { $("status").textContent = message; };
@@ -109,11 +109,14 @@ for (const [id, file, message] of [
     ["samsung", "samsung.json", "삼성 보도 카드를 불러왔습니다."]
 ]) {
     $(id).onclick = async () => {
+        const version = ++loadVersion;
         try {
-            replace(await api("/card-assets/" + file));
+            const sample = await api("/card-assets/" + file);
+            if (version !== loadVersion) return;
+            replace(sample);
             status(message);
         } catch (error) {
-            status(error.message);
+            if (version === loadVersion) status(error.message);
         }
     };
 }
@@ -179,7 +182,17 @@ async function api(url,method="GET",body){
     return r.status===204?null:r.json();
 }
 $("save").onclick=async()=>{try{await api("/admin/project","PUT",project);status("저장했습니다.");}catch(e){status(e.message);}};
-$("load").onclick=async()=>{try{const saved=await api("/admin/project");if(saved)replace(saved);status(saved?"저장 내용을 불러왔습니다.":"저장한 카드가 없습니다.");}catch(e){status(e.message);}};
+$("load").onclick = async () => {
+    const version = ++loadVersion;
+    try {
+        const saved = await api("/admin/project");
+        if (version !== loadVersion) return;
+        if (saved) replace(saved);
+        status(saved ? "저장 내용을 불러왔습니다." : "저장한 카드가 없습니다.");
+    } catch (error) {
+        if (version === loadVersion) status(error.message);
+    }
+};
 $("remove").onclick=async()=>{if(!confirm("저장된 카드뉴스를 삭제할까요?"))return;try{await api("/admin/project","DELETE");replace(blank());status("삭제했습니다.");}catch(e){status(e.message);}};
 $("logout").onclick=async()=>{await api("/admin/logout","POST",{});location.reload();};
 $("export").onclick=async()=>{
@@ -194,4 +207,45 @@ $("export").onclick=async()=>{
         status("PNG를 저장했습니다.");
     }catch(e){status(e.message);}
 };
+async function publicationStatus() {
+    const published = await api("/cardnews/data");
+    $("publication-link").hidden = !published;
+    $("unpublish").disabled = !published;
+}
+$("publish").onclick = async () => {
+    const button = $("publish");
+    button.disabled = true;
+    try {
+        const response = await fetch("/admin/project");
+        if (!response.ok) throw Error("저장한 카드를 불러오지 못했습니다.");
+        const saved = await response.json();
+        if (!saved) throw Error("먼저 카드뉴스를 저장해 주세요.");
+        await document.fonts.ready;
+        const cards = [];
+        const frame = document.createElement("canvas");
+        frame.width = W; frame.height = H;
+        for (const savedCard of saved.cards) {
+            await draw(frame, savedCard);
+            cards.push(frame.toDataURL("image/png"));
+        }
+        await api("/admin/publish", "POST", {revision:response.headers.get("X-Card-Revision"), cards});
+        await publicationStatus();
+        status("저장한 카드 4장을 공개했습니다. 독자 화면 열기에서 확인할 수 있습니다.");
+    } catch (error) {
+        status(error.message);
+    } finally {
+        button.disabled = false;
+    }
+};
+$("unpublish").onclick = async () => {
+    if (!confirm("독자 화면에서 카드뉴스를 내릴까요?")) return;
+    try {
+        await api("/admin/publish", "DELETE");
+        await publicationStatus();
+        status("공개를 내렸습니다.");
+    } catch (error) {
+        status(error.message);
+    }
+};
 project=blank();refresh();$("load").click();
+publicationStatus().catch(()=>{ $("unpublish").disabled=true; });

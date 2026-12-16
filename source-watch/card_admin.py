@@ -6,6 +6,8 @@ import json
 import re
 import secrets
 import time
+from threading import Lock
+from urllib.parse import urlsplit
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
@@ -13,6 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "newsroom-public" / "card-assets"
 PASSWORD = ROOT / ".card-admin-password"
 DATA = ROOT / "card-admin" / ".local"
+PROJECT_LOCK = Lock()
 TYPES = {".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".jpg": "image/jpeg"}
 
 
@@ -43,8 +46,67 @@ def write(path, data):
     Path(output.name).replace(path)
 
 
+def publication():
+    path = DATA / "publication.json"
+    return json.loads(path.read_bytes()) if path.is_file() else None
+
+
+def read_public(handler):
+    if handler.path == "/cardnews":
+        respond(handler, 200, (ASSETS / "reader.html").read_bytes(), "text/html; charset=utf-8")
+    elif handler.path == "/cardnews/data":
+        respond(handler, 200, json.dumps(publication()).encode())
+    else:
+        match = re.fullmatch(r"/cardnews/images/([0-9a-f]{32})/([1-4])\.png", handler.path)
+        active = publication()
+        if not match or not active or active["id"] != match[1]:
+            handler.send_error(404)
+            return
+        path = DATA / f"published-{match[1]}-{match[2]}.png"
+        if not path.is_file():
+            handler.send_error(404)
+            return
+        respond(handler, 200, path.read_bytes(), "image/png")
+
+
+def publish(handler, file, value):
+    pngs = value.get("cards")
+    if not isinstance(pngs, list) or len(pngs) != 4:
+        raise ValueError()
+    images = []
+    for png in pngs:
+        prefix, _, payload = png.partition(",")
+        image = base64.b64decode(payload, validate=True)
+        if (prefix != "data:image/png;base64" or not image.startswith(b"\x89PNG\r\n\x1a\n")
+                or image[16:24] != bytes.fromhex("0000043800000546")):
+            raise ValueError()
+        images.append(image)
+    with PROJECT_LOCK:
+        raw = file.read_bytes() if file.is_file() else b""
+        if not raw or value.get("revision") != f'"{sha256(raw).hexdigest()}"':
+            error(handler, 409, "저장한 카드가 바뀌었습니다. 다시 배포해 주세요.")
+            return
+        project = json.loads(raw)
+        url = urlsplit(project.get("source", ""))
+        source = url.geturl() if url.scheme in ("http", "https") and url.hostname and not url.username else ""
+        key = secrets.token_hex(16)
+        public = {
+            "id": key,
+            "title": project.get("title", ""),
+            "source": source,
+            "captions": ["\n".join(box["text"] for box in card["layers"] if box["kind"] == "text")
+                         for card in project["cards"]],
+        }
+        for number, image in enumerate(images, 1):
+            write(DATA / f"published-{key}-{number}.png", image)
+        write(DATA / "publication.json", json.dumps(public, ensure_ascii=False).encode())
+    respond(handler, 201, json.dumps(public).encode())
+
 def handle(handler):
     path = handler.path
+    if handler.command == "GET" and (path == "/cardnews" or path.startswith("/cardnews/")):
+        read_public(handler)
+        return
     if path.startswith("/card-assets/"):
         name = path.removeprefix("/card-assets/")
         suffix = Path(name).suffix
@@ -89,16 +151,26 @@ def handle(handler):
         elif path == "/admin/logout" and method == "POST":
             respond(handler, 204, headers=(("Set-Cookie","card_session=; Path=/; Max-Age=0; HttpOnly; SameSite=Strict"),))
         elif path == "/admin/project" and method == "GET":
-            respond(handler, 200, file.read_bytes() if file.is_file() else b"null")
+            raw = file.read_bytes() if file.is_file() else None
+            headers = (("X-Card-Revision", f'"{sha256(raw).hexdigest()}"'),) if raw is not None else ()
+            respond(handler, 200, raw or b"null", headers=headers)
         elif path == "/admin/project" and method == "PUT":
             if not isinstance(value,dict) or not isinstance(value.get("cards"),list) or len(value["cards"])!=4:
                 raise ValueError()
-            write(file,json.dumps(value,ensure_ascii=False).encode())
+            with PROJECT_LOCK:
+                write(file,json.dumps(value,ensure_ascii=False).encode())
             respond(handler, 204)
         elif path == "/admin/project" and method == "DELETE":
-            file.unlink(missing_ok=True)
+            with PROJECT_LOCK:
+                file.unlink(missing_ok=True)
             for exported in DATA.glob("card-*.png"):
                 exported.unlink(missing_ok=True)
+            respond(handler, 204)
+        elif path == "/admin/publish" and method == "POST":
+            publish(handler, file, value)
+        elif path == "/admin/publish" and method == "DELETE":
+            with PROJECT_LOCK:
+                (DATA / "publication.json").unlink(missing_ok=True)
             respond(handler, 204)
         elif path == "/admin/export" and method == "POST":
             number=value.get("number")

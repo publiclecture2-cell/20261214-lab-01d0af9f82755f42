@@ -1,0 +1,8 @@
+.card-reader {width:min(94vw,480px);margin:24px auto}
+.card-reader h1 {font-size:clamp(1.65rem,6vw,2.45rem);line-height:1.25}
+.card-reader figure {margin:0}
+.card-reader img {display:block;width:100%;height:auto;aspect-ratio:4/5;background:#191c24;border-radius:10px}
+.card-reader figcaption {margin:10px 0;line-height:1.65;white-space:pre-line}
+.card-reader nav {display:flex;align-items:center;gap:12px;justify-content:space-between;margin:14px 0}
+.card-reader button {background:#c5f479;color:#17200e;border:0;border-radius:6px;padding:7px 13px;font:inherit}
+.card-reader button:disabled {opacity:.45}
