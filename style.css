@@ -140,3 +140,9 @@ small, figcaption {color: var(--muted)}
 .install-guide summary {color: var(--accent); cursor: pointer}
 .install-guide p {margin: 8px 0 0; color: var(--muted)}
 .install-guide button {margin-top: 10px; padding: 7px 12px; border: 0; border-radius: 5px; background: var(--accent); color: #17200e; font: inherit; cursor: pointer}
+
+.install-page .edition-header {padding: clamp(24px, 5vw, 48px) 0}
+.install-panel figure {margin: 16px 0}
+.install-panel figure img {width: 180px; max-width: 100%; border-radius: 8px}
+.install-panel figcaption {margin-top: 8px}
+.install-panel section {margin-top: 24px}

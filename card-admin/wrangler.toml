@@ -1,0 +1,21 @@
+name = "moondo-20261214-room-33"
+main = "worker.js"
+compatibility_date = "2026-12-15"
+workers_dev = false
+preview_urls = false
+routes = [{ pattern = "shr.gltr-ous.us/*", zone_name = "gltr-ous.us" }]
+
+[assets]
+directory = "../newsroom-public"
+binding = "ASSETS"
+html_handling = "none"
+run_worker_first = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "moondo-room33-cards"
+database_id = "0d6f6138-00da-4420-b2bf-ec1e56495b0b"
+
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "moondo-room33-cards"

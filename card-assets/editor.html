@@ -1,0 +1,32 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>동네일보 카드뉴스 편집기</title><link rel="stylesheet" href="/card-assets/editor.css">
+<main><header><h1>카드뉴스 편집기</h1><a href="/">동네일보</a><button id="logout">로그아웃</button></header>
+<div class="toolbar">
+<button id="example">대표 기사 불러오기</button><button id="blank">새 카드 4장</button>
+<button id="undo">되돌리기</button><button id="save">저장</button><button id="load">다시 불러오기</button>
+<button id="remove">저장 내용 삭제</button></div>
+<div class="metadata"><label>기사 제목 <input id="title"></label><label>원문 주소 <input id="source" type="url"></label></div>
+<div class="layout"><section>
+<div class="toolbar"><button id="prev">이전 카드</button><output id="position"></output><button id="next">다음 카드</button>
+<button id="earlier">앞으로 이동</button><button id="later">뒤로 이동</button></div>
+<canvas id="canvas" width="1080" height="1350" aria-label="카드 미리보기"></canvas>
+<button id="export">현재 카드 PNG 저장</button>
+</section><aside>
+<label>카드 배경색 <input id="background" type="color"></label>
+<label>기존 PNG를 카드 배경으로 불러오기 <input id="flattened" type="file" accept="image/png"></label>
+<p>합쳐진 PNG의 기존 문구는 이미지의 일부입니다. 문구를 바꾸려면 이미지와 원문을 가져와 별도 글자 상자로 다시 배치하세요.</p>
+<div class="toolbar"><button id="add-text">글자 추가</button><button id="delete-layer">선택 항목 삭제</button></div>
+<label>이미지 추가 <input id="add-image" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<label>편집할 항목 <select id="layers"></select></label>
+<div id="text-tools">
+<label>문구 <textarea id="text" rows="4"></textarea></label>
+<label>글꼴 <select id="font"><option value="sans-serif">고딕</option><option value="serif">명조</option></select></label>
+<label>글자 크기 <input id="size" type="number" min="12" max="240"></label>
+<label>글자색 <input id="color" type="color"></label>
+<label>굵기 <select id="weight"><option value="400">보통</option><option value="700">굵게</option><option value="900">아주 굵게</option></select></label>
+<label>정렬 <select id="align"><option value="left">왼쪽</option><option value="center">가운데</option><option value="right">오른쪽</option></select></label>
+</div>
+<label id="replace-tools">선택 이미지 교체 <input id="replace-image" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<div class="metadata" id="dimensions"><label>가로 <input id="width" type="number" min="24" max="1080"></label><label>세로 <input id="height" type="number" min="24" max="1350"></label></div>
+<p id="status" role="status"></p>
+</aside></div></main><script type="module" src="/card-assets/editor.js"></script>

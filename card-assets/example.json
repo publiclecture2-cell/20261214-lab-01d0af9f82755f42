@@ -1,0 +1,290 @@
+{
+  "title": "서울윈터페스티벌 52일, 한강 사우나 예약 마감은 두 날짜",
+  "source": "https://shr.gltr-ous.us/articles/article-03.html",
+  "cards": [
+    {
+      "background": "#081322",
+      "image": "/card-assets/cover.jpg",
+      "layers": [
+        {
+          "kind": "text",
+          "text": "서울윈터페스티벌",
+          "x": 90,
+          "y": 87,
+          "w": 900,
+          "h": 75,
+          "size": 32,
+          "color": "#c5f479",
+          "weight": "700",
+          "align": "left",
+          "font": "sans-serif"
+        },
+        {
+          "kind": "text",
+          "text": "서울의 겨울,\n가기 전 꼭 볼 세 가지",
+          "x": 119,
+          "y": 179,
+          "w": 900,
+          "h": 216,
+          "size": 73,
+          "color": "#ffc97f",
+          "weight": "900",
+          "align": "left",
+          "font": "sans-serif"
+        },
+        {
+          "kind": "text",
+          "text": "축제 일정 · 한강 사우나 · 스케이트장",
+          "x": 90,
+          "y": 369,
+          "w": 900,
+          "h": 75,
+          "size": 40,
+          "color": "#fffaf1",
+          "weight": "700",
+          "align": "left",
+          "font": "sans-serif"
+        },
+        {
+          "kind": "text",
+          "text": "동네일보  ·  AI 삽화",
+          "x": 90,
+          "y": 1249,
+          "w": 900,
+          "h": 75,
+          "size": 25,
+          "color": "#fffaf1",
+          "weight": "700",
+          "align": "left",
+          "font": "sans-serif"
+        }
+      ]
+    },
+    {
+      "background": "#081322",
+      "image": "/card-assets/festival.jpg",
+      "layers": [
+        {
+          "kind": "text",
+          "text": "축제 일정",
+          "x": 90,
+          "y": 87,
+          "w": 900,
+          "h": 75,
+          "size": 32,
+          "color": "#c5f479",
+          "weight": "700",
+          "align": "left",
+          "font": "sans-serif"
+        },
+        {
+          "kind": "text",
+          "text": "서울 곳곳에서\n이어지는 겨울 축제",
+          "x": 90,
+          "y": 155,
+          "w": 900,
+          "h": 216,
+          "size": 73,
+          "color": "#fffaf1",
+          "weight": "900",
+          "align": "left",
+          "font": "sans-serif"
+        },
+        {
+          "kind": "text",
+          "text": "52일",
+          "x": 90,
+          "y": 352,
+          "w": 900,
+          "h": 131,
+          "size": 89,
+          "color": "#c5f479",
+          "weight": "900",
+          "align": "left",
+          "font": "sans-serif"
+        },
+        {
+          "kind": "text",
+          "text": "서울시가 잡은 전체 일정\n2027년 1월 31일까지",
+          "x": 90,
+          "y": 469,
+          "w": 900,
+          "h": 118,
+          "size": 40,
+          "color": "#fffaf1",
+          "weight": "700",
+          "align": "left",
+          "font": "sans-serif"
+        },
+        {
+          "kind": "text",
+          "text": "동네일보  ·  AI 삽화",
+          "x": 90,
+          "y": 1249,
+          "w": 900,
+          "h": 75,
+          "size": 25,
+          "color": "#fffaf1",
+          "weight": "700",
+          "align": "left",
+          "font": "sans-serif"
+        }
+      ]
+    },
+    {
+      "background": "#081322",
+      "image": "/card-assets/sauna.jpg",
+      "layers": [
+        {
+          "kind": "text",
+          "text": "뚝섬 한강 나이트 사우나",
+          "x": 90,
+          "y": 87,
+          "w": 900,
+          "h": 75,
+          "size": 32,
+          "color": "#c5f479",
+          "weight": "700",
+          "align": "left",
+          "font": "sans-serif"
+        },
+        {
+          "kind": "text",
+          "text": "예약 마감 안내가\n하루 차이",
+          "x": 90,
+          "y": 155,
+          "w": 900,
+          "h": 216,
+          "size": 73,
+          "color": "#fffaf1",
+          "weight": "900",
+          "align": "left",
+          "font": "sans-serif"
+        },
+        {
+          "kind": "text",
+          "text": "12월 30일 / 31일",
+          "x": 90,
+          "y": 352,
+          "w": 900,
+          "h": 94,
+          "size": 64,
+          "color": "#c5f479",
+          "weight": "900",
+          "align": "left",
+          "font": "sans-serif"
+        },
+        {
+          "kind": "text",
+          "text": "서울시 미래한강본부 30일\n축제 운영사무국 31일\n기사 확인 시점에는 마감일 미확정",
+          "x": 90,
+          "y": 469,
+          "w": 900,
+          "h": 177,
+          "size": 40,
+          "color": "#fffaf1",
+          "weight": "700",
+          "align": "left",
+          "font": "sans-serif"
+        },
+        {
+          "kind": "text",
+          "text": "동네일보  ·  AI 삽화",
+          "x": 90,
+          "y": 1249,
+          "w": 900,
+          "h": 75,
+          "size": 25,
+          "color": "#fffaf1",
+          "weight": "700",
+          "align": "left",
+          "font": "sans-serif"
+        }
+      ]
+    },
+    {
+      "background": "#081322",
+      "image": "/card-assets/skate.jpg",
+      "layers": [
+        {
+          "kind": "text",
+          "text": "서울광장 스케이트장",
+          "x": 90,
+          "y": 87,
+          "w": 900,
+          "h": 75,
+          "size": 32,
+          "color": "#c5f479",
+          "weight": "700",
+          "align": "left",
+          "font": "sans-serif"
+        },
+        {
+          "kind": "text",
+          "text": "스케이트 한 시간,\n장갑은 준비물",
+          "x": 90,
+          "y": 155,
+          "w": 900,
+          "h": 216,
+          "size": 73,
+          "color": "#fffaf1",
+          "weight": "900",
+          "align": "left",
+          "font": "sans-serif"
+        },
+        {
+          "kind": "text",
+          "text": "1,000원",
+          "x": 90,
+          "y": 352,
+          "w": 900,
+          "h": 131,
+          "size": 89,
+          "color": "#c5f479",
+          "weight": "900",
+          "align": "left",
+          "font": "sans-serif"
+        },
+        {
+          "kind": "text",
+          "text": "스케이트화·헬멧 대여 포함\n필수 장갑 현장 구매는 1,500원",
+          "x": 90,
+          "y": 469,
+          "w": 900,
+          "h": 118,
+          "size": 40,
+          "color": "#fffaf1",
+          "weight": "700",
+          "align": "left",
+          "font": "sans-serif"
+        },
+        {
+          "kind": "text",
+          "text": "원문 기사\n서울윈터페스티벌 52일,\n한강 사우나 예약 마감은 두 날짜\nhttps://shr.gltr-ous.us/articles/article-03.html",
+          "x": 90,
+          "y": 1049,
+          "w": 900,
+          "h": 168,
+          "size": 29,
+          "color": "#fffaf1",
+          "weight": "700",
+          "align": "left",
+          "font": "sans-serif"
+        },
+        {
+          "kind": "text",
+          "text": "동네일보  ·  AI 삽화",
+          "x": 90,
+          "y": 1249,
+          "w": 900,
+          "h": 75,
+          "size": 25,
+          "color": "#fffaf1",
+          "weight": "700",
+          "align": "left",
+          "font": "sans-serif"
+        }
+      ]
+    }
+  ]
+}

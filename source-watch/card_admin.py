@@ -1,0 +1,114 @@
+"""실습실에서 카드 편집을 시험할 때 쓰는 저장소와 관리자 로그인."""
+import base64
+import hmac
+import json
+import re
+import secrets
+import time
+from pathlib import Path
+from tempfile import NamedTemporaryFile
+
+ROOT = Path(__file__).resolve().parent.parent
+ASSETS = ROOT / "newsroom-public" / "card-assets"
+PASSWORD = ROOT / ".card-admin-password"
+DATA = ROOT / "card-admin" / ".local"
+TYPES = {".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".jpg": "image/jpeg"}
+
+
+def respond(handler, status, body=b"", kind="application/json", headers=()):
+    handler.send_response(status)
+    handler.send_header("Content-Type", kind)
+    handler.send_header("Cache-Control", "no-store")
+    handler.send_header("X-Content-Type-Options", "nosniff")
+    handler.send_header("Content-Length", str(len(body)))
+    for name, value in headers:
+        handler.send_header(name, value)
+    handler.end_headers()
+    handler.wfile.write(body)
+
+
+def error(handler, status, message):
+    respond(handler, status, json.dumps({"error": message}).encode())
+
+
+def signature(secret, stamp):
+    return hmac.digest(secret, stamp.encode(), "sha256").hex()
+
+
+def write(path, data):
+    DATA.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with NamedTemporaryFile(dir=DATA, delete=False) as output:
+        output.write(data)
+    Path(output.name).replace(path)
+
+
+def handle(handler):
+    path = handler.path
+    if path.startswith("/card-assets/"):
+        name = path.removeprefix("/card-assets/")
+        suffix = Path(name).suffix
+        if (handler.command == "GET" and re.fullmatch(r"[a-z.-]+", name)
+                and suffix in TYPES and (ASSETS / name).is_file()):
+            respond(handler, 200, (ASSETS / name).read_bytes(), TYPES[suffix])
+        else:
+            handler.send_error(404)
+        return
+    method = handler.command
+    secret = PASSWORD.read_bytes().strip()
+    match = re.search(r"(?:^|;\s*)card_session=(\d{10})\.([0-9a-f]{64})(?:;|$)",handler.headers.get("Cookie",""))
+    authenticated = (match and int(match[1]) > time.time()
+                     and secrets.compare_digest(match[2], signature(secret, match[1])))
+    if method == "GET" and path == "/admin":
+        name = "editor.html" if authenticated else "login.html"
+        respond(handler, 200, (ASSETS / name).read_bytes(), "text/html; charset=utf-8")
+        return
+    if path != "/admin/login" and not authenticated:
+        error(handler, 401, "관리자 로그인이 필요합니다.")
+        return
+    if method != "GET":
+        if (handler.headers.get("Sec-Fetch-Site") != "same-origin"
+                or handler.headers.get_content_type() != "application/json"):
+            error(handler, 403, "관리자 화면에서 다시 시도해 주세요.")
+            return
+    file = DATA / "project.json"
+    try:
+        if method in ("POST", "PUT"):
+            length = int(handler.headers.get("Content-Length", "0"))
+            if not 0 < length <= 24_000_000:
+                raise ValueError()
+            value = json.loads(handler.rfile.read(length))
+        if path == "/admin/login" and method == "POST":
+            password = value.get("password", "")
+            if not isinstance(password,str) or not secrets.compare_digest(password.encode(),secret):
+                error(handler, 401, "비밀번호를 확인해 주세요.")
+                return
+            stamp = str(int(time.time()) + 28800)
+            token = stamp + "." + signature(secret, stamp)
+            respond(handler, 204, headers=(("Set-Cookie",f"card_session={token}; Path=/; Max-Age=28800; HttpOnly; SameSite=Strict"),))
+        elif path == "/admin/logout" and method == "POST":
+            respond(handler, 204, headers=(("Set-Cookie","card_session=; Path=/; Max-Age=0; HttpOnly; SameSite=Strict"),))
+        elif path == "/admin/project" and method == "GET":
+            respond(handler, 200, file.read_bytes() if file.is_file() else b"null")
+        elif path == "/admin/project" and method == "PUT":
+            if not isinstance(value,dict) or not isinstance(value.get("cards"),list) or len(value["cards"])!=4:
+                raise ValueError()
+            write(file,json.dumps(value,ensure_ascii=False).encode())
+            respond(handler, 204)
+        elif path == "/admin/project" and method == "DELETE":
+            file.unlink(missing_ok=True)
+            for n in range(1,5):
+                (DATA / f"card-{n}.png").unlink(missing_ok=True)
+            respond(handler, 204)
+        elif path == "/admin/export" and method == "POST":
+            number=value.get("number")
+            if type(number) is not int or number not in range(1,5) or not value["png"].startswith("data:image/png;base64,"):
+                raise ValueError()
+            png=base64.b64decode(value["png"].split(",",1)[1],validate=True)
+            if not png.startswith(b"\x89PNG\r\n\x1a\n"):
+                raise ValueError()
+            write(DATA / f"card-{number}.png",png)
+            respond(handler, 204)
+        else:
+            handler.send_error(404)
+    except (ValueError, OSError, KeyError, TypeError, AttributeError):
+        error(handler, 400, "요청 내용을 확인해 주세요.")
